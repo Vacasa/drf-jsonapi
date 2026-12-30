@@ -18,6 +18,7 @@ from drf_jsonapi.serializers import (
 )
 
 from . import mocks
+from .relationship_handlers.serializers import NodeSerializer
 
 urlpatterns = [
     path("test_resources", page_not_found),
@@ -464,6 +465,15 @@ class ResourceModelSerializerTestCase(TestCase):
         identity_data = {"type": "test_model_resource", "id": 666}
         with self.assertRaises(Error):
             mocks.TestModelSerializer.from_identity(identity_data)
+
+    def test_from_identity_invalid_id(self):
+        identity_data = {"type": "node", "id": "oops"}
+        with self.assertRaises(Error) as context:
+            NodeSerializer.from_identity(identity_data)
+
+        self.assertEqual(context.exception.status_code, 400)
+        self.assertEqual(context.exception.meta["id"], "oops")
+        self.assertTrue(context.exception.detail)
 
     def test_sort(self):
         queryset = mocks.TestModelSerializer.sort(

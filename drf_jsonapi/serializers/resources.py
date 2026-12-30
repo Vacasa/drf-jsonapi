@@ -496,7 +496,7 @@ class ResourceModelSerializer(ResourceSerializer, serializers.ModelSerializer):
         id_field = cls.get_id_field()
         try:
             return cls.Meta.model.objects.get(**{id_field: identifier})
-        except (cls.Meta.model.DoesNotExist) as e:
+        except (cls.Meta.model.DoesNotExist, ValueError) as e:
             raise Error(detail=str(e), status_code=400, meta={"id": identifier})
 
     @classmethod
